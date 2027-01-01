@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Acceso Privado ✨</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter y Playfair Display para toque romántico -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+  
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top left, #2d0b36, #14081c 50%, #09030f 100%);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    .font-serif-romantic {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Fondo de corazones flotantes */
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -40px;
+      color: rgba(244, 114, 182, 0.25);
+      animation: floatUp linear infinite;
+      user-select: none;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.7;
+      }
+      85% {
+        opacity: 0.4;
+      }
+      100% {
+        transform: translateY(-110vh) rotate(360deg) scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    /* Tarjeta efecto cristal (Glassmorphism) */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 40px rgba(236, 72, 153, 0.15);
+    }
+
+    /* Transiciones entre pantallas */
+    .screen {
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen-hidden {
+      opacity: 0;
+      transform: scale(0.95) translateY(20px);
+      pointer-events: none;
+      position: absolute;
+      visibility: hidden;
+    }
+
+    .screen-active {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+      position: relative;
+      visibility: visible;
+    }
+
+    /* Botón NO fugitivo */
+    #btnNo {
+      transition: left 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.2s ease;
+    }
+
+    /* Botón SÍ pulsante */
+    .btn-yes-glow {
+      box-shadow: 0 0 25px rgba(236, 72, 153, 0.55), 0 0 10px rgba(244, 63, 94, 0.4);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+
+    .btn-yes-glow:hover {
+      box-shadow: 0 0 35px rgba(236, 72, 153, 0.8), 0 0 18px rgba(244, 63, 94, 0.6);
+    }
+
+    /* Confeti de corazones al aceptar */
+    .confetti-piece {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-20px) rotate(0deg) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(720deg) scale(0.5);
+        opacity: 0;
+      }
+    }
+
+    /* Alerta flotante (toast) */
+    @keyframes shakeToast {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      20% { transform: translateX(calc(-50% - 6px)) translateY(0); }
+      40% { transform: translateX(calc(-50% + 6px)) translateY(0); }
+      60% { transform: translateX(calc(-50% - 4px)) translateY(0); }
+      80% { transform: translateX(calc(-50% + 4px)) translateY(0); }
+    }
+
+    .toast-animate {
+      animation: shakeToast 0.35s ease;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6 relative min-h-screen">
+
+  <!-- Fondo animado de corazones -->
+  <div id="heartsBg" class="hearts-bg" aria-hidden="true"></div>
+
+  <!-- Contenedor de alerta divertida cuando intenta presionar NO -->
+  <div id="toastAlert" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 hidden pointer-events-none w-[90%] max-w-xs">
+    <div class="bg-rose-950/90 border border-pink-400/50 text-pink-100 text-sm font-medium px-4 py-3 rounded-2xl shadow-2xl text-center backdrop-blur-md">
+      <span id="toastText">¡Uy, ese botón no sirve!</span>
+    </div>
+  </div>
+
+  <!-- ================= PANTALLA 1: INICIO DE SESIÓN "RARO" ================= -->
+  <main id="screenLogin" class="screen screen-active w-full max-w-md z-10">
+    <div class="glass-card rounded-3xl p-7 sm:p-9 text-center">
+      <!-- Icono candado con brillo -->
+      <div class="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-pink-500/30 to-purple-600/30 border border-pink-400/30 flex items-center justify-center mb-5 shadow-lg">
+        <span class="text-3xl" aria-hidden="true">🔐</span>
+      </div>
+
+      <span class="inline-block text-xs uppercase tracking-widest text-pink-300/90 font-semibold mb-2 bg-pink-500/10 border border-pink-400/20 px-3 py-1 rounded-full">
+        Acceso Privado ✨
+      </span>
+
+      <h1 class="font-serif-romantic text-3xl sm:text-4xl font-bold text-white mt-2 mb-3">
+        Un inicio diferente...
+      </h1>
+
+      <p class="text-sm sm:text-base text-purple-200/80 mb-7 leading-relaxed">
+        Sin usuario ni contraseña. Para entrar, ingresa el número telefónico al que llegará la respuesta.
+      </p>
+
+      <!-- Formulario de acceso -->
+      <form id="loginForm" class="space-y-5 text-left">
+        <div>
+          <label for="phoneInput" class="block text-xs font-medium text-pink-200/90 mb-2 ml-1">
+            Número de destino (WhatsApp)
+          </label>
+          <div class="flex items-center bg-black/35 border border-white/15 focus-within:border-pink-400 rounded-2xl overflow-hidden transition-colors">
+            <span class="px-3.5 py-3.5 text-sm font-semibold text-pink-200 bg-white/5 border-r border-white/10 select-none">
+              🇵🇪 +51
+            </span>
+            <input
+              id="phoneInput"
+              type="tel"
+              inputmode="numeric"
+              maxlength="12"
+              placeholder="991 314 958"
+              value="991314958"
+              class="w-full bg-transparent px-4 py-3.5 text-white placeholder-white/30 focus:outline-none text-base tracking-wider font-medium"
+            />
+          </div>
+          <p class="text-[11px] text-purple-300/60 mt-2 ml-1">
+            * Si lo dejas en blanco, se usará el número predeterminado.
+          </p>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 hover:from-pink-400 hover:via-rose-400 hover:to-purple-500 text-white font-semibold text-base shadow-lg shadow-pink-600/30 active:scale-[0.98] transition-all cursor-pointer"
+        >
+          Entrar ✨
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- ================= PANTALLA 2: LA PROPUESTA (1 DE ENERO) ================= -->
+  <section id="screenProposal" class="screen screen-hidden w-full max-w-md z-10">
+    <div class="glass-card rounded-3xl p-7 sm:p-9 text-center relative overflow-hidden">
+      <!-- Destello decorativo superior -->
+      <div class="absolute -top-20 -right-20 w-44 h-44 bg-pink-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-20 -left-20 w-44 h-44 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- Etiqueta de fecha destacada -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-500/20 to-pink-500/20 border border-amber-300/40 text-amber-200 text-xs sm:text-sm font-semibold tracking-wide mb-5">
+        <span>🎆</span>
+        <span>Este 1 de Enero</span>
+        <span>✨</span>
+      </div>
+
+      <!-- Corazón central -->
+      <div class="text-5xl sm:text-6xl mb-4 animate-bounce" style="animation-duration: 2.2s;" aria-hidden="true">
+        ❤️
+      </div>
+
+      <h2 class="font-serif-romantic text-3xl sm:text-4xl font-bold text-white leading-tight mb-3">
+        ¿Quieres ser mi novia este 1 de enero?
+      </h2>
+      <p class="text-sm sm:text-base text-pink-100/80 mb-4 leading-relaxed">
+        Prometo hacerte feliz cada día. Empezar este nuevo año juntos sería el mejor regalo que podría pedir.
+      </p>
+
+      <!-- Mensaje divertido dinámico cuando intenta presionar NO -->
+      <p id="funnyMessage" class="min-h-[24px] text-sm font-semibold text-amber-200 mb-5 transition-all duration-300"></p>
+
+      <!-- Zona de botones SÍ y NO -->
+      <div id="proposalButtons" class="flex items-center justify-center gap-4 min-h-[64px] flex-wrap">
+        <button
+          id="btnYes"
+          type="button"
+          class="btn-yes-glow px-8 py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold text-lg cursor-pointer active:scale-95 z-20"
+        >
+          SÍ 💖
+        </button>
+
+        <button
+          id="btnNo"
+          type="button"
+          class="px-7 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/25 text-purple-100 font-semibold text-base cursor-pointer z-30 select-none"
+        >
+          NO
+        </button>
+      </div>
+
+      <!-- Vista de éxito después de decir SÍ -->
+      <div id="successBox" class="hidden mt-4 space-y-4">
+        <div class="p-4 rounded-2xl bg-pink-500/15 border border-pink-400/30 text-pink-100">
+          <p class="font-serif-romantic text-2xl font-bold text-white mb-1">
+            ¡Sabía que dirías que sí! ❤️
+          </p>
+          <p class="text-sm text-pink-100/90">
+            Redirigiendo a WhatsApp...
+          </p>
+        </div>
+
+        <a
+          id="whatsappFallbackBtn"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2 w-full py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-semibold text-base shadow-lg shadow-emerald-600/30 transition-all"
+        >
+          <span>Ir a WhatsApp ahora</span>
+          <span>💬</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Número predeterminado si el usuario deja vacío el campo
+    const DEFAULT_PHONE = '991314958';
+    const WHATSAPP_MESSAGE = 'si quiero ser tu novia, y quiero que tu seas solo mio, ok?';
+
+    // Frases bonitas y románticas a distancia para cuando intente presionar "NO"
+    const distancePhrases = [
+      "¡No vale decir que no, mi amor! La distancia no frena este gran cariño. 🥺",
+      "Por más kilómetros que haya, mi corazón te pertenece enteramente. 🥰",
+      "Intenta otra vez, presiona el SÍ que nos unirá más este nuevo año. ✨",
+      "Aunque estemos lejos, este botoncito 'NO' está prohibido. ¡Di que SÍ! 💖",
+      "Un océano nos separa, pero mi amor por ti cruza cualquier distancia. 🌊❤️",
+      "Cada día más cerca de estar juntos. ¡Elige el SÍ, mi vida! 🎆"
+    ];
+
+    // Estado de la aplicación
+    let targetPhone = '51' + DEFAULT_PHONE;
+    let noAttempts = 0;
+    let toastTimer = null;
+
+    // Referencias al DOM
+    const heartsBg = document.getElementById('heartsBg');
+    const loginForm = document.getElementById('loginForm');
+    const phoneInput = document.getElementById('phoneInput');
+    const screenLogin = document.getElementById('screenLogin');
+    const screenProposal = document.getElementById('screenProposal');
+    const btnYes = document.getElementById('btnYes');
+    const btnNo = document.getElementById('btnNo');
+    const funnyMessage = document.getElementById('funnyMessage');
+    const proposalButtons = document.getElementById('proposalButtons');
+    const successBox = document.getElementById('successBox');
+    const whatsappFallbackBtn = document.getElementById('whatsappFallbackBtn');
+    const toastAlert = document.getElementById('toastAlert');
+    const toastText = document.getElementById('toastText');
+
+    // Crear corazones flotantes en el fondo
+    function initFloatingHearts() {
+      const symbols = ['❤️', '💖', '💕', '💗', '✨'];
+      const total = 22;
+
+      for (let i = 0; i < total; i++) {
+        const el = document.createElement('span');
+        el.className = 'floating-heart';
+        el.textContent = symbols[i % symbols.length];
+
+        const size = Math.random() * 18 + 14;
+        const left = Math.random() * 100;
+        const duration = Math.random() * 8 + 8;
+        const delay = Math.random() * 10;
+
+        el.style.fontSize = `${size}px`;
+        el.style.left = `${left}%`;
+        el.style.animationDuration = `${duration}s`;
+        el.style.animationDelay = `${delay}s`;
+
+        heartsBg.appendChild(el);
+      }
+    }
+
+    // Formatear número para WhatsApp (anteponer 51 si tiene 9 dígitos de Perú)
+    function normalizePhoneNumber(raw) {
+      const digits = (raw || '').replace(/\D/g, '');
+      if (!digits) return '51' + DEFAULT_PHONE;
+      if (digits.length === 9) return '51' + digits;
+      return digits;
+    }
+
+    // Mostrar mensaje flotante divertido
+    function showToast(message) {
+      toastText.textContent = message;
+      toastAlert.classList.remove('hidden', 'toast-animate');
+      // Forzar reflow para reiniciar animación
+      void toastAlert.offsetWidth;
+      toastAlert.classList.add('toast-animate');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastAlert.classList.add('hidden');
+      }, 2200);
+    }
+
+    // Mover el botón NO a una posición aleatoria dentro de la pantalla visible
+    function moveNoButton(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      noAttempts++;
+
+      // Seleccionar una frase romántica a distancia rotativa
+      const phrase = distancePhrases[(noAttempts - 1) % distancePhrases.length];
+      funnyMessage.textContent = phrase;
+      showToast(phrase);
+
+      // Mantener siempre el texto "NO"
+      btnNo.textContent = 'NO';
+
+      // Asegurar que el botón NO siga visible siempre y se mueva dentro de los límites de la pantalla
+      btnNo.style.display = 'inline-block';
+      btnNo.style.visibility = 'visible';
+      btnNo.style.opacity = '1';
+
+      // Obtener dimensiones reales del botón NO y de la ventana
+      const rect = btnNo.getBoundingClientRect();
+      const btnWidth = rect.width || 96;
+      const btnHeight = rect.height || 52;
+      const padding = 20;
+
+      const maxX = Math.max(padding, window.innerWidth - btnWidth - padding);
+      const maxY = Math.max(padding, window.innerHeight - btnHeight - padding);
+
+      // Asegurar que la nueva posición esté suficientemente lejos de la actual
+      let randomX = padding;
+      let randomY = padding;
+      const currentX = rect.left;
+      const currentY = rect.top;
+      let tries = 0;
+
+      do {
+        randomX = Math.floor(Math.random() * (maxX - padding + 1)) + padding;
+        randomY = Math.floor(Math.random() * (maxY - padding + 1)) + padding;
+        tries++;
+      } while (
+        tries < 15 &&
+        Math.hypot(randomX - currentX, randomY - currentY) < 130
+      );
+
+      // Mover el botón fuera de la tarjeta (en document.body) para evitar recortes por transform/overflow
+      if (btnNo.parentNode !== document.body) {
+        document.body.appendChild(btnNo);
+      }
+
+      // Posicionar de forma fija para que pueda rebotar por toda la pantalla sin desaparecer
+      btnNo.style.position = 'fixed';
+      btnNo.style.left = `${randomX}px`;
+      btnNo.style.top = `${randomY}px`;
+      btnNo.style.zIndex = '60';
+    }
+
+    // Lanzar confeti de corazones al decir SÍ
+    function launchHeartConfetti() {
+      const icons = ['❤️', '💖', '💘', '💗', '💓', '🎉', '✨', '🥰'];
+      const count = 55;
+
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti-piece';
+        piece.textContent = icons[Math.floor(Math.random() * icons.length)];
+
+        const left = Math.random() * 100;
+        const size = Math.random() * 20 + 16;
+        const duration = Math.random() * 2 + 1.8;
+        const delay = Math.random() * 0.6;
+
+        piece.style.left = `${left}vw`;
+        piece.style.top = '-30px';
+        piece.style.fontSize = `${size}px`;
+        piece.style.animationDuration = `${duration}s`;
+        piece.style.animationDelay = `${delay}s`;
+
+        document.body.appendChild(piece);
+
+        setTimeout(() => {
+          piece.remove();
+        }, (duration + delay) * 1000 + 200);
+      }
+    }
+
+    // Evento: Enviar formulario de inicio de sesión "raro"
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      targetPhone = normalizePhoneNumber(phoneInput.value);
+
+      // Transición suave a la pantalla 2
+      screenLogin.classList.remove('screen-active');
+      screenLogin.classList.add('screen-hidden');
+
+      setTimeout(() => {
+        screenProposal.classList.remove('screen-hidden');
+        screenProposal.classList.add('screen-active');
+      }, 280);
+    });
+
+    // Eventos del botón NO (escritorio y móvil: mouseenter, click y touchstart para mayor sensibilidad)
+    btnNo.addEventListener('mouseenter', moveNoButton);
+    btnNo.addEventListener('click', moveNoButton);
+    btnNo.addEventListener('touchstart', (e) => {
+      moveNoButton(e);
+    });
+
+    // Evento del botón SÍ
+    btnYes.addEventListener('click', () => {
+      const waUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
+      whatsappFallbackBtn.href = waUrl;
+
+      // Ocultar botones y mostrar mensaje bonito
+      proposalButtons.classList.add('hidden');
+      btnNo.style.display = 'none';
+      toastAlert.classList.add('hidden');
+      successBox.classList.remove('hidden');
+
+      // Lanzar lluvia de corazones
+      launchHeartConfetti();
+
+      // Redirigir directo a WhatsApp al número ingresado
+      window.location.href = waUrl;
+    });
+
+    // Iniciar corazones flotantes al cargar la página
+    window.addEventListener('load', initFloatingHearts);
+  </script>
+</body>
+</html>
